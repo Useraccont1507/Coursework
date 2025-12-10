@@ -6,22 +6,29 @@ import Vapor
 
 // configures your application
 public func configure(_ app: Application) async throws {
-    // uncomment to serve files from /Public folder
-    // app.middleware.use(FileMiddleware(publicDirectory: app.directory.publicDirectory))
-
-    app.databases.use(DatabaseConfigurationFactory.postgres(configuration: .init(
-        hostname: Environment.get("DATABASE_HOST") ?? "localhost",
-        port: Environment.get("DATABASE_PORT").flatMap(Int.init(_:)) ?? SQLPostgresConfiguration.ianaPortNumber,
-        username: Environment.get("DATABASE_USERNAME") ?? "vapor_username",
-        password: Environment.get("DATABASE_PASSWORD") ?? "vapor_password",
-        database: Environment.get("DATABASE_NAME") ?? "vapor_database",
-        tls: .prefer(try .init(configuration: .clientDefault)))
-    ), as: .psql)
-
-    app.migrations.add(CreateTodo())
-
+    let host = Environment.get("DATABASE_HOST") ?? "db"
+    let port = Environment.get("DATABASE_PORT").flatMap(Int.init) ?? 5432
+    let username = Environment.get("DATABASE_USERNAME") ?? "vapor_username"
+    let password = Environment.get("DATABASE_PASSWORD") ?? "vapor_password"
+    let database = Environment.get("DATABASE_NAME") ?? "vapor_database"
+    
+    let config = SQLPostgresConfiguration(
+        hostname: host,
+        port: port,
+        username: username,
+        password: password,
+        database: database,
+        tls: .disable
+    )
+    
+    app.databases.use(.postgres(configuration: config), as: .psql)
+    
+    app.migrations.add(CreateUser())
+    try await app.autoMigrate()
+    
     app.views.use(.leaf)
-
-    // register routes
+    
+    // Маршрути
     try routes(app)
 }
+
