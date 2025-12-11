@@ -59,3 +59,15 @@ final class User: Model, @unchecked Sendable {
 enum UserRole: String, Codable {
     case regular, admin
 }
+
+extension User {
+    func toDTO() -> UserOutputDTO {
+        UserOutputDTO (
+            id: id ?? UUID(),
+            email: email,
+            nickname: nickname,
+            avatarImageUrl: avatarImageUrl,
+            role: role
+        )
+    }
+}
