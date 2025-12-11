@@ -25,6 +25,7 @@ public func configure(_ app: Application) async throws {
     
     app.migrations.add(CreateUser())
     app.migrations.add(CreateBlock())
+    app.migrations.add(CreateUserFollowers())
     try await app.autoMigrate()
     
     app.views.use(.leaf)

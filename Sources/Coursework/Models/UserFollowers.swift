@@ -1,0 +1,22 @@
+//
+//  UserFollowers.swift
+//  Coursework
+//
+//  Created by Illia Verezei on 12.12.2025.
+//
+
+import Foundation
+import Fluent
+
+final class UserFollowers: Model, @unchecked Sendable {
+    static let schema = "userFollowers"
+    
+    @ID(key: .id)
+    var id: UUID?
+    
+    @Parent(key: "follower_id")
+    var followerId: User
+    
+    @Parent(key: "followed_id")
+    var followedId: User
+}
