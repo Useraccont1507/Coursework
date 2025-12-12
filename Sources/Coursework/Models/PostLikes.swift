@@ -9,7 +9,7 @@ import Vapor
 import Fluent
 
 final class PostLike: Model, @unchecked Sendable {
-    static let schema  = "PostLikes"
+    static let schema  = "postLikes"
     
     @ID(key: .id)
     var id: UUID?

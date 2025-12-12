@@ -30,6 +30,8 @@ public func configure(_ app: Application) async throws {
     app.migrations.add(CreateTag())
     app.migrations.add(CreatePostTag())
     app.migrations.add(CreatePostLike())
+    app.migrations.add(CreateComment())
+    app.migrations.add(CreateCommentLike())
     try await app.autoMigrate()
     
     app.views.use(.leaf)

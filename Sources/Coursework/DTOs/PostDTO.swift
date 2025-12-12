@@ -27,11 +27,17 @@ struct PostOutputDTO: Content {
     let text: String?
     let imageUrl: String
     let createdAt: Int
-    let likes: PostLikesDTO
+    let totalLikes: Int
+    let totalComments: Int
 }
 
-struct PostLikesDTO: Content {
-    let totalLikes: Int
+struct PostLikesOutputDTO: Content {
     let users: [UserOutputDTO]
+    let totalPages: Int
+}
+
+
+struct PostCommentOutputDTO: Content {
+    let comments: [PostOutputDTO]
     let totalPages: Int
 }
