@@ -12,6 +12,7 @@ struct PostInputDTO: Content {
     let title: String
     let text: String?
     let imageUrl: String
+    let tags: [String]
     
     static func validations(_ v: inout Validations) {
         v.add("title", as: String.self, is: .count(1...))
