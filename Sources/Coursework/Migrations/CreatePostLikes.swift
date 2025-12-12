@@ -1,0 +1,23 @@
+//
+//  File.swift
+//  Coursework
+//
+//  Created by Illia Verezei on 12.12.2025.
+//
+
+import Vapor
+import Fluent
+
+struct CreatePostLike: AsyncMigration {
+    func prepare(on database: any Database) async throws {
+        try await database.schema(PostLike.schema)
+            .id()
+            .field("post_id", .uuid, .required, .references(Post.schema, "id", onDelete: .cascade))
+            .field("user_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
+            .create()
+    }
+    func revert(on database: any Database) async throws {
+        try await database.schema(PostLike.schema)
+            .delete()
+    }
+}

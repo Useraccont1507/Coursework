@@ -22,7 +22,7 @@ struct CreateUserFollowers: AsyncMigration {
         if let db = database as? (any PostgresDatabase) {
             try await db.sql().raw(
                 """
-                    ALTER TABLE "UserFollowers"
+                    ALTER TABLE "userFollowers"
                     ADD CONSTRAINT check_not_self_follow
                     CHECK (follower_id <> followed_id)
                 """

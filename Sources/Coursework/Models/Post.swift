@@ -40,15 +40,3 @@ final class Post: Model, @unchecked Sendable {
         self.createdAt = createdAt
     }
 }
-
-extension Post {
-    func toDTO() -> PostOutputDTO {
-        PostOutputDTO(
-            id: id ?? UUID(),
-            title: title,
-            text: text,
-            imageUrl: imageUrl,
-            createdAt: TimestampConvertable.toTimestamp(createdAt ?? .now)
-        )
-    }
-}

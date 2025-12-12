@@ -27,4 +27,11 @@ struct PostOutputDTO: Content {
     let text: String?
     let imageUrl: String
     let createdAt: Int
+    let likes: PostLikesDTO
+}
+
+struct PostLikesDTO: Content {
+    let totalLikes: Int
+    let users: [UserOutputDTO]
+    let totalPages: Int
 }
