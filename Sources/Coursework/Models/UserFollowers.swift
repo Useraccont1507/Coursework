@@ -9,7 +9,7 @@ import Foundation
 import Fluent
 
 final class UserFollowers: Model, @unchecked Sendable {
-    static let schema = "userFollowers"
+    static let schema = "user_followers"
     
     @ID(key: .id)
     var id: UUID?

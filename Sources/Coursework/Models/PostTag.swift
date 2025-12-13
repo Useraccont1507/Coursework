@@ -9,7 +9,7 @@ import Foundation
 import Fluent
 
 final class PostTag: Model, @unchecked Sendable {
-    static let schema = "postTag"
+    static let schema = "post_tag"
     
     @ID(key: .id)
     var id: UUID?
