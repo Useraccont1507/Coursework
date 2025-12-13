@@ -15,7 +15,7 @@ struct CreateUser: AsyncMigration {
             .field("email", .string, .required, .sql(.unique))
             .field("password_hash", .string, .required)
             .field("nickname", .string, .required, .sql(.unique))
-            .field("avatar_image_url", .string, .required)
+            .field("avatar_image_url", .string)
             .field("created_at", .date, .required, .sql(.default("now()")))
             .field("role", .string, .required, .sql(.default("regular")))
             .create()

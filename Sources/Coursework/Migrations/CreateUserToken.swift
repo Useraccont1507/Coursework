@@ -23,6 +23,7 @@ struct CreateUserTokens: AsyncMigration {
                     onDelete: .cascade
                 )
             )
+            .field("expiration", .datetime)
             .create()
     }
     

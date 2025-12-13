@@ -42,6 +42,7 @@ public func configure(_ app: Application) async throws {
     app.migrations.add(CreateComment())
     app.migrations.add(CreateCommentLike())
     app.migrations.add(CreateUserTokens())
+    app.migrations.add(AddExpirataionUserToken())
     try await app.autoMigrate()
     
     app.views.use(.leaf)

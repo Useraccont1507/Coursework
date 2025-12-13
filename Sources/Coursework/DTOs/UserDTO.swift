@@ -29,6 +29,16 @@ extension UserRegisterDTO {
     }
 }
 
+struct UserAuthDTO: Content, Validatable {
+    let email: String
+    let password: String
+    
+    static func validations(_ v: inout Validations) {
+        v.add("email", as: String.self, is: .email)
+        v.add("password", as: String.self, is: .count(8...))
+    }
+}
+
 struct UserOutputDTO: Content {
     let id: UUID
     let email: String
