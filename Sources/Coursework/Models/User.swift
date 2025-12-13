@@ -17,7 +17,7 @@ final class User: Model, @unchecked Sendable {
     @Field(key: "email")
     var email: String
     
-    @Field(key: "password_Hash")
+    @Field(key: "password_hash")
     var passwordHash: String
     
     @Field(key: "nickname")
@@ -40,19 +40,18 @@ final class User: Model, @unchecked Sendable {
     init() { }
     
     init(
-        id: UUID? = nil,
         email: String,
         passwordHash: String,
         nickname: String,
         avatarImageUrl: String? = nil,
-        role: UserRole = .regular
+        role: String? = UserRole.regular.rawValue
     ) {
         self.id = id
         self.email = email
         self.passwordHash = passwordHash
         self.nickname = nickname
         self.avatarImageUrl = avatarImageUrl
-        self.role = role.rawValue
+        self.role = role ?? "regular"
     }
 }
 

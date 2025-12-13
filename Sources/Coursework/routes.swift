@@ -2,13 +2,9 @@ import Fluent
 import Vapor
 
 func routes(_ app: Application) throws {
-    app.get { req async throws in
-        try await req.view.render("index", ["title": "Hello Vapor!"])
+    //MARK: - Auth
+    let controller = AuthController()
+    app.group("api", "auth") { auth in
+        auth.post("register", use: controller.register)
     }
-
-    app.get("hello") { req async -> String in
-        "Hello, world!"
-    }
-
-    //try app.register(collection: TodoController())
 }

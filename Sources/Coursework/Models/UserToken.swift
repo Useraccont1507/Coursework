@@ -15,10 +15,23 @@ final class UserToken: Model, @unchecked Sendable {
     var id: UUID?
     
     @Parent(key: "user_id")
-    var userId: User
+    var user: User
     
     @Field(key: "token")
     var token: String
     
     init() {}
+    
+    init(token: String) {
+        self.token = token
+    }
+}
+
+extension UserToken {
+    static func generate(for user: User) throws -> UserToken {
+        let random = [UInt8].random(count: 32)
+        let token = UserToken(token: random.base64)
+        token.$user.id = try user.requireID()
+        return token
+    }
 }

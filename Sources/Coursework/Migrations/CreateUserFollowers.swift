@@ -16,18 +16,11 @@ struct CreateUserFollowers: AsyncMigration {
             .field("follower_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
             .field("followed_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
             .unique(on: "follower_id", "followed_id")
+            .constraint(.custom("""
+                            CHECK (follower_id <> followed_id)
+                        """)
+            )
             .create()
-        
-        
-        if let db = database as? (any PostgresDatabase) {
-            try await db.sql().raw(
-                """
-                    ALTER TABLE "userFollowers"
-                    ADD CONSTRAINT check_not_self_follow
-                    CHECK (follower_id <> followed_id)
-                """
-            ).run()
-        }
     }
     
     func revert(on database: any FluentKit.Database) async throws {

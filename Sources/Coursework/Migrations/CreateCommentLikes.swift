@@ -15,17 +15,11 @@ struct CreateCommentLike: AsyncMigration {
             .id()
             .field("comment_id", .uuid, .required, .references(Comment.schema, "id", onDelete: .cascade))
             .field("user_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
+            .constraint(.custom("""
+                            CHECK (comment_id <> user_id)
+                        """)
+            )
             .create()
-        
-        if let db = database as? (any PostgresDatabase) {
-            try await db.sql().raw(
-                """
-                    ALTER TABLE "commentLikes"
-                    ADD CONSTRAINT likeCopy
-                    CHECK (comment_id <> user_id)
-                """
-            ).run()
-        }
     }
     func revert(on database: any Database) async throws {
         try await database.schema(CommentLikes.schema)
