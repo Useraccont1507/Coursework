@@ -20,6 +20,9 @@ final class UserToken: Model, @unchecked Sendable {
     @Field(key: "token")
     var token: String
     
+    @Timestamp(key: "expiration", on: .none)
+    var expiration: Date?
+    
     init() {}
     
     init(token: String) {
@@ -32,6 +35,7 @@ extension UserToken {
         let random = [UInt8].random(count: 32)
         let token = UserToken(token: random.base64)
         token.$user.id = try user.requireID()
+        token.expiration = .now.addingTimeInterval(604800)
         return token
     }
 }
