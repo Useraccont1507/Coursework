@@ -163,6 +163,8 @@ Foreign Keys:
 
 user\_id → users(id).
 
+expired_at: дата закінчення сроку.
+
 Обмеження (Constraints):
 
 UNIQUE (кожен токен - унікальний)
