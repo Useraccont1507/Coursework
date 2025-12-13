@@ -20,7 +20,7 @@ struct CreatePostTag: AsyncMigration {
         if let db = database as? (any PostgresDatabase) {
             try await db.sql().raw(
                 """
-                    ALTER TABLE "PostTag"
+                    ALTER TABLE "postTag"
                     ADD CONSTRAINT tagCopy
                     CHECK (post_id <> tag_id)
                 """
