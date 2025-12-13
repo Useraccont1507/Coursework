@@ -155,6 +155,20 @@ user\_id → users(id).
 
 CHECK (comment\_id <> user\_id) — перевірка на нерівність ідентифікаторів коментаря та користувача.
 
+9\. user_token (токени для автентифікацї)
+
+Primary Key: id (UUID)
+
+Foreign Keys:
+
+user\_id → users(id).
+
+Обмеження (Constraints):
+
+UNIQUE (кожен токен - унікальний)
+
+CHECK (comment\_id <> user\_id) — перевірка на нерівність ідентифікаторів коментаря та користувача.
+
 **Типи зв'язків (ER-аналіз)**
 
 One-to-One (1:1):
