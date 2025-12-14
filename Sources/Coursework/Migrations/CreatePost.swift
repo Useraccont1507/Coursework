@@ -15,8 +15,8 @@ struct CreatePost: AsyncMigration {
             .field("user_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
             .field("title", .string, .required)
             .field("text", .string)
-            .field("imageUrl", .string)
-            .field("createdAt", .date, .required, .sql(.default("now()")))
+            .field("image_url", .string)
+            .field("created_at", .date, .required, .sql(.default("now()")))
             .create()
     }
     

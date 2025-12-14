@@ -6,6 +6,7 @@ func routes(_ app: Application) throws {
     let authController = AuthController()
     let accountController = AccountController()
     let blocksController = BlocksController()
+    let postController = PostController()
     app.group("api", "auth") { auth in
         auth.post("register", use: authController.register)
         auth.post("authorize", use: authController.authorize)
@@ -22,5 +23,11 @@ func routes(_ app: Application) throws {
         account.post(use: blocksController.addBlock)
         account.put(use: blocksController.editBlock)
         account.delete(use: blocksController.deleteBlock)
+    }
+    app.group("api", "post") { post in
+        post.post(use: postController.createPost)
+        post.get(":postID", use: postController.getPost)
+        post.put(":postID", use: postController.editPost)
+        post.delete(":postID", use: postController.deletePost)
     }
 }

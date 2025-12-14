@@ -8,16 +8,17 @@
 import Vapor
 import Fluent
 
-struct PostInputDTO: Content {
+struct PostInputDTO: Content, Validatable {
     let title: String
     let text: String?
     let imageUrl: String
-    let tags: [String]
+    let tagIds: [UUID]
     
     static func validations(_ v: inout Validations) {
         v.add("title", as: String.self, is: .count(1...))
         v.add("text", as: String.self, is: .count(1...))
         v.add("imageUrl", as: String.self, is: .url)
+        v.add("tagIds", as: [UUID].self)
     }
 }
 
