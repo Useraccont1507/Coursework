@@ -70,8 +70,8 @@ enum BlockType: String, Codable {
 }
 
 extension Block {
-    func toDTO() -> BlockOutputDTO {
-        BlockOutputDTO(
+    func toDTO() -> BlockDTO {
+        BlockDTO(
             id: id ?? UUID(),
             blockedUserId: user.id ?? UUID(),
             type: type,

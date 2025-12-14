@@ -28,7 +28,7 @@ struct AuthController {
             return try await createNewToken(for: user, on: db)
         }
     }
-
+    
     func authorize(req: Request) async throws -> TokenDTO {
         try await req.db.transaction { db in
             try UserAuthDTO.validate(content: req)
@@ -42,6 +42,10 @@ struct AuthController {
                   let userId = user.id,
                   try Bcrypt.verify(data.password, created: user.passwordHash) else {
                 throw Abort(.unauthorized, reason: "Invalid email or password")
+            }
+            
+            if let block = try await BlocksController().checkBlock(by: userId, db: db), block.typeRaw == .hard {
+                throw Abort(.forbidden, reason: "User is blocked")
             }
             
             let existingToken = try await UserToken.query(on: db)
@@ -73,12 +77,12 @@ struct AuthController {
             if let _ = try await validateOrDelete(token, on: db) {
                 return Response(status: .ok)
             }
-           
+            
             let newTokenDTO = try await createNewToken(for: token.user, on: db)
             return try await newTokenDTO.encodeResponse(for: req)
         }
     }
-
+    
     func validateOrDelete(_ token: UserToken, on db: any Database) async throws -> UserToken? {
         if let expiration = token.expiration, expiration > Date() {
             return token

@@ -9,6 +9,7 @@ import Fluent
 import Vapor
 
 struct BlockInputDTO: Content, Validatable {
+    let userId: UUID
     let type: String
     let reason: String
     let initiator: String
@@ -16,6 +17,7 @@ struct BlockInputDTO: Content, Validatable {
     let dueTo: Int
     
     static func validations(_ v: inout Validations) {
+        v.add("userId", as: UUID.self, is: .valid)
         v.add("type", as: String.self, is: .in(["soft", "hard"]))
         v.add("reason", as: String.self, is: .count(1...))
         v.add("initiator", as: String.self, is: .count(1...))
@@ -38,6 +40,10 @@ extension BlockInputDTO {
 }
 
 struct BlockOutputDTO: Content {
+    let block: BlockDTO?
+}
+
+struct BlockDTO: Content {
     let id: UUID
     let blockedUserId: UUID
     let type: String
