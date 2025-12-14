@@ -15,8 +15,15 @@ final class UserFollowers: Model, @unchecked Sendable {
     var id: UUID?
     
     @Parent(key: "follower_id")
-    var followerId: User
+    var follower: User
     
     @Parent(key: "followed_id")
-    var followedId: User
+    var followed: User
+    
+    init() {}
+    
+    init(followerId: UUID, followedId: UUID) {
+        self.$follower.id = followerId
+        self.$followed.id = followedId
+    }
 }

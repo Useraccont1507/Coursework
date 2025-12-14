@@ -9,6 +9,9 @@ func routes(_ app: Application) throws {
     let postController = PostController()
     let commentController = CommentController()
     let likeController = LikeController()
+    let profileController = ProfileController()
+    let feedController = FeedController()
+    let reportController = ReportController()
     
     app.group("api", "auth") { auth in
         auth.post("register", use: authController.register)
@@ -45,5 +48,17 @@ func routes(_ app: Application) throws {
         like.delete("post", ":postID", use: likeController.unlikePost)
         like.post("comment", use: likeController.likeComment)
         like.delete("comment", ":commentID", use: likeController.unlikeComment)
+    }
+    app.group("api", "users") { profile in
+        profile.get(":userId", "posts", use: profileController.getUserPosts)
+        profile.get(":userId", "followers", use: profileController.getFollowers)
+        profile.get(":userId", "following", use: profileController.getFollowing)
+    }
+    app.group("api", "feed") { profile in
+        profile.get(use: feedController.getFeed)
+    }
+    app.group("api", "report") { report in
+        report.get("post", ":postId", use: reportController.reportPost)
+        report.get("comment", ":commentId", use: reportController.reportComment)
     }
 }
