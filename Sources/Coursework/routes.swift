@@ -9,6 +9,7 @@ func routes(_ app: Application) throws {
     app.group("api", "auth") { auth in
         auth.post("register", use: authController.register)
         auth.post("authorize", use: authController.authorize)
+        auth.post("authorizeWithToken", use: authController.authorizeWithToken)
     }
     app.group("api", "account") { account in
         account.get(use: accountController.getAccount)

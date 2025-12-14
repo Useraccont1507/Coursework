@@ -7,6 +7,7 @@
 
 import Fluent
 import Vapor
+import Foundation
 
 struct BlockInputDTO: Content, Validatable {
     let userId: UUID
@@ -28,9 +29,8 @@ struct BlockInputDTO: Content, Validatable {
 extension BlockInputDTO {
     func toModel(user: User) -> Block {
         Block(
-            user: user,
+            userId: try! user.requireID(),
             type: self.type,
-            typeRaw: self.type,
             reason: self.reason,
             description: self.description,
             initiator: self.initiator,

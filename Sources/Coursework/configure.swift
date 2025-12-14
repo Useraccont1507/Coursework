@@ -13,24 +13,24 @@ public func configure(_ app: Application) async throws {
     let database = Environment.get("DATABASE_NAME") ?? "vapor_database"
     
     app.databases.use(
-            .postgres(
-                hostname: host,
-                port: port,
-                username: username,
-                password: password,
-                database: database
-            ),
-            as: .psql
-        )
-    
-    let config = SQLPostgresConfiguration(
+        .postgres(
             hostname: host,
             port: port,
             username: username,
             password: password,
-            database: database,
-            tls: .disable,
-            )
+            database: database
+        ),
+        as: .psql
+    )
+    
+    let config = SQLPostgresConfiguration(
+        hostname: host,
+        port: port,
+        username: username,
+        password: password,
+        database: database,
+        tls: .disable,
+    )
     app.databases.use(.postgres(configuration: config), as: .psql)
     app.migrations.add(CreateUser())
     app.migrations.add(CreateBlock())

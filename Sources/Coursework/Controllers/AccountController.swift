@@ -9,6 +9,7 @@ import Vapor
 import Fluent
 
 struct AccountController {
+    
     func getAccount(req: Request) async throws -> UserOutputDTO {
         try await req.db.transaction { db in
             guard let tokenString = req.headers.first(name: "token"),
@@ -39,13 +40,18 @@ struct AccountController {
             
             let data = try req.content.decode(ResetPasswordDTO.self)
             
-            guard try !Bcrypt.verify(token.user.passwordHash, created: data.password) else {
+            if try Bcrypt.verify(data.password, created: token.user.passwordHash) {
                 throw Abort(.conflict, reason: "New password is the same as the old one")
             }
             
-            let newPasswordHash = try Bcrypt.hash(data.password)
-            token.user.passwordHash = newPasswordHash
+            // Хеш нового пароля
+            token.user.passwordHash = try Bcrypt.hash(data.password)
             try await token.user.save(on: db)
+            
+            // Видаляємо всі токени користувача після зміни пароля
+            try await UserToken.query(on: db)
+                .filter(\.$user.$id, .equal, token.user.requireID())
+                .delete()
             
             return Response(status: .ok)
         }
@@ -65,18 +71,18 @@ struct AccountController {
                 throw Abort(.unauthorized, reason: "Invalid or expired token")
             }
             
-            let user = validToken.user
+            let userId = try validToken.user.requireID()
             let nicknameTaken = try await User.query(on: db)
                 .filter(\.$nickname, .equal, input.nickname)
-                .filter(\.$id, .notEqual, user.id!)
+                .filter(\.$id, .notEqual, userId)
                 .first() != nil
             
             if nicknameTaken {
                 throw Abort(.conflict, reason: "Nickname '\(input.nickname)' is already taken")
             }
             
-            user.nickname = input.nickname
-            try await user.save(on: db)
+            validToken.user.nickname = input.nickname
+            try await validToken.user.save(on: db)
             
             return Response(status: .ok)
         }
@@ -106,4 +112,3 @@ struct AccountController {
         }
     }
 }
-

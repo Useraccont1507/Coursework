@@ -32,10 +32,10 @@ final class Block: Model, @unchecked Sendable {
     @Field(key: "reason")
     var reason: String
     
-    @Field(key: "Description")
+    @Field(key: "description")
     var description: String
     
-    @Field(key: "Initiator")
+    @Field(key: "initiator")
     var initiator: String
     
     @Timestamp(key: "due_to", on: .none)
@@ -47,17 +47,15 @@ final class Block: Model, @unchecked Sendable {
     init() {}
     
     init(
-        user: User,
+        userId: UUID,
         type: String,
-        typeRaw: String,
         reason: String,
         description: String,
         initiator: String,
         dueTo: Date
     ) {
-        self.user = user
-        self.type = typeRaw
-        self.type = typeRaw
+        self.$user.id = userId
+        self.type = type
         self.reason = reason
         self.description = description
         self.initiator = initiator

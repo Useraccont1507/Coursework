@@ -16,7 +16,7 @@ struct CreateComment: AsyncMigration {
             .field("post_id", .uuid, .required, .references(Post.schema, "id", onDelete: .cascade))
             .field("parrentComment_id", .uuid, .references(Comment.schema, "id", onDelete: .cascade))
             .field("text", .string, .required)
-            .field("createdAt", .datetime, .sql(.default("now()")))
+            .field("created_at", .datetime, .sql(.default("now()")))
             .create()
     }
     func revert(on database: any FluentKit.Database) async throws {

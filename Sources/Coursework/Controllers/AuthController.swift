@@ -10,56 +10,59 @@ import Fluent
 
 struct AuthController {
     func register(req: Request) async throws -> TokenDTO {
-        try await req.db.transaction { db in
-            try UserRegisterDTO.validate(content: req)
-            let data = try req.content.decode(UserRegisterDTO.self)
-            
-            let userExists = try await User.query(on: db)
-                .filter(\.$email, .equal, data.email)
-                .first() != nil
-            
-            if userExists {
-                throw Abort(.conflict, reason: "User with this email already exists")
-            }
-            
-            let user = try data.toModel()
-            try await user.save(on: db)
-            
-            return try await createNewToken(for: user, on: db)
+        let dto = try req.content.decode(UserRegisterDTO.self)
+        if try await User.query(on: req.db)
+            .filter(\.$email, .equal, dto.email)
+            .first() != nil {
+            throw Abort(.conflict, reason: "Email already exists")
         }
+        try UserRegisterDTO.validate(content: req)
+        
+        let passwordHash = try Bcrypt.hash(dto.password)
+        let user = User(
+            email: dto.email,
+            passwordHash: passwordHash,
+            nickname: dto.nickname,
+            role: dto.role ?? UserRole.regular.rawValue
+        )
+        
+        try await user.save(on: req.db)
+        
+        let token = try UserToken.generate(for: user)
+        try await token.save(on: req.db)
+        
+        return TokenDTO(token: token.token)
     }
     
+    
     func authorize(req: Request) async throws -> TokenDTO {
-        try await req.db.transaction { db in
-            try UserAuthDTO.validate(content: req)
-            let data = try req.content.decode(UserAuthDTO.self)
-            
-            let existingUser = try await User.query(on: db)
-                .filter(\.$email, .equal, data.email)
-                .first()
-            
-            guard let user = existingUser,
-                  let userId = user.id,
-                  try Bcrypt.verify(data.password, created: user.passwordHash) else {
-                throw Abort(.unauthorized, reason: "Invalid email or password")
-            }
-            
-            if let block = try await BlocksController().checkBlock(by: userId, db: db), block.typeRaw == .hard {
-                throw Abort(.forbidden, reason: "User is blocked")
-            }
-            
-            let existingToken = try await UserToken.query(on: db)
-                .filter(\.$user.$id, .equal, userId)
-                .first()
-            
-            if let token = existingToken,
-               let validToken = try await validateOrDelete(token, on: db) {
-                return TokenDTO(token: validToken.token)
-            }
-            
-            return try await createNewToken(for: user, on: db)
+        let dto = try req.content.decode(UserAuthDTO.self)
+        guard let user = try await User.query(on: req.db)
+            .filter(\.$email, .equal, dto.email)
+            .first()
+        else {
+            throw Abort(.unauthorized, reason: "Invalid credentials")
         }
+        guard try Bcrypt.verify(dto.password, created: user.passwordHash) else {
+            throw Abort(.unauthorized, reason: "Invalid credentials")
+        }
+        let hardBlockExists = try await Block.query(on: req.db)
+            .filter(\.$user.$id, .equal, try user.requireID())
+            .filter(\.$type, .equal, BlockType.hard.rawValue)
+            .filter(\.$dueTo, .greaterThan, Date())
+            .first() != nil
+        
+        if hardBlockExists {
+            throw Abort(.forbidden, reason: "User is hard blocked")
+        }
+        
+        let token = try UserToken.generate(for: user)
+        try await token.save(on: req.db)
+        
+        return TokenDTO(token: token.token)
     }
+    
+    
     
     func authorizeWithToken(req: Request) async throws -> Response {
         try await req.db.transaction { db in

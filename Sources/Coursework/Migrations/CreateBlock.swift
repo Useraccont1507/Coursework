@@ -12,7 +12,6 @@ struct CreateBlock: AsyncMigration {
     func prepare(on database: any FluentKit.Database) async throws {
         try await database.schema(Block.schema)
             .id()
-            .field("user_id", .uuid, .required)
             .field(
                 "user_id",
                 .uuid,
@@ -24,11 +23,12 @@ struct CreateBlock: AsyncMigration {
                 ),
                 .sql(.unique)
             )
+            .field("description", .string)
             .field("type", .string, .required)
             .field("reason", .string, .required)
             .field("initiator", .string, .required)
             .field("due_to", .datetime, .required)
-            .field("createdAd", .datetime)
+            .field("created_at", .datetime)
             .create()
     }
     
