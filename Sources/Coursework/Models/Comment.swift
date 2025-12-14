@@ -20,12 +20,22 @@ final class Comment: Model, @unchecked Sendable {
     @Parent(key: "user_id")
     var user: User
     
-    @Parent(key: "parrentComment_id")
-    var parrentComment: Comment
+    @OptionalParent(key: "parrentComment_id")
+    var parentComment: Comment?
     
     @Field(key: "text")
     var text: String
     
     @Timestamp(key: "created_at", on: .create)
     var createdAt: Date?
+    
+    init() {}
+    
+    init(id: UUID? = nil, text: String, postId: UUID, userId: UUID, parentId: UUID? = nil) {
+        self.id = id
+        self.text = text
+        self.$post.id = postId
+        self.$user.id = userId
+        self.$parentComment.id = parentId
+    }
 }

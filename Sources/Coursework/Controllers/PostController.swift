@@ -1,3 +1,10 @@
+//
+//  PostController.swift
+//  Coursework
+//
+//  Created by Illia Verezei on 15.12.2025.
+//
+
 import Vapor
 import Fluent
 
@@ -16,8 +23,15 @@ struct PostController {
             else {
                 throw Abort(.notFound, reason: "Post not found")
             }
-            
-            return try PostOutputDTO(from: post, totalLikes: 0, totalComments: 0)
+            return PostOutputDTO(
+                id: try post.requireID(),
+                title: post.title,
+                text: post.text,
+                imageUrl: post.imageUrl,
+                createdAt: TimestampConvertable.toTimestamp(post.createdAt!),
+                totalLikes: 0,
+                totalComments: 0
+            )
         }
     }
     
@@ -28,7 +42,6 @@ struct PostController {
             
             let hardBlockExists = try await Block.query(on: db)
                 .filter(\.$user.$id, .equal, userId)
-                .filter(\.$type, .equal, BlockType.hard.rawValue)
                 .filter(\.$dueTo, .greaterThan, Date())
                 .first() != nil
             
@@ -59,7 +72,6 @@ struct PostController {
             
             let hardBlockExists = try await Block.query(on: db)
                 .filter(\.$user.$id, .equal, userId)
-                .filter(\.$type, .equal, BlockType.hard.rawValue)
                 .filter(\.$dueTo, .greaterThan, Date())
                 .first() != nil
             

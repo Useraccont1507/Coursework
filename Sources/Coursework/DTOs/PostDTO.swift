@@ -12,13 +12,11 @@ struct PostInputDTO: Content, Validatable {
     let title: String
     let text: String?
     let imageUrl: String
-    let tagIds: [UUID]
     
     static func validations(_ v: inout Validations) {
         v.add("title", as: String.self, is: .count(1...))
         v.add("text", as: String.self, is: .count(1...))
         v.add("imageUrl", as: String.self, is: .url)
-        v.add("tagIds", as: [UUID].self)
     }
 }
 
@@ -30,15 +28,19 @@ struct PostOutputDTO: Content {
     let createdAt: Int
     let totalLikes: Int
     let totalComments: Int
+    
+    init(id: UUID, title: String, text: String?, imageUrl: String, createdAt: Int, totalLikes: Int, totalComments: Int) {
+        self.id = id
+        self.title = title
+        self.text = text
+        self.imageUrl = imageUrl
+        self.createdAt = createdAt
+        self.totalLikes = totalLikes
+        self.totalComments = totalComments
+    }
 }
 
 struct PostLikesOutputDTO: Content {
     let users: [UserOutputDTO]
-    let totalPages: Int
-}
-
-
-struct PostCommentOutputDTO: Content {
-    let comments: [PostOutputDTO]
     let totalPages: Int
 }
