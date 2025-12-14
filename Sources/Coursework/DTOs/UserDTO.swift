@@ -46,3 +46,11 @@ struct UserOutputDTO: Content {
     let avatarImageUrl: String?
     let role: String
 }
+
+struct ResetNicknameDTO: Content {
+    let nickname: String
+}
+
+struct ResetPasswordDTO: Content {
+    let password: String
+}

@@ -79,7 +79,7 @@ struct AuthController {
         }
     }
 
-    private func validateOrDelete(_ token: UserToken, on db: any Database) async throws -> UserToken? {
+    func validateOrDelete(_ token: UserToken, on db: any Database) async throws -> UserToken? {
         if let expiration = token.expiration, expiration > Date() {
             return token
         } else {
