@@ -8,6 +8,7 @@ func routes(_ app: Application) throws {
     let blocksController = BlocksController()
     let postController = PostController()
     let commentController = CommentController()
+    let likeController = LikeController()
     
     app.group("api", "auth") { auth in
         auth.post("register", use: authController.register)
@@ -38,5 +39,11 @@ func routes(_ app: Application) throws {
         comment.get(":postId", use: commentController.getComments)
         comment.put(":commentId", use: commentController.editComment)
         comment.delete(":commentId", use: commentController.deleteComment)
+    }
+    app.group("api", "like") { like in
+        like.post("likes", use: likeController.likePost)
+        like.delete("post", ":postID", use: likeController.unlikePost)
+        like.post("comment", use: likeController.likeComment)
+        like.delete("comment", ":commentID", use: likeController.unlikeComment)
     }
 }
