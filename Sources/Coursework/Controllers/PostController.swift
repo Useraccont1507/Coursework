@@ -23,14 +23,24 @@ struct PostController {
             else {
                 throw Abort(.notFound, reason: "Post not found")
             }
+            
+
+            let totalLikes = try await PostLike.query(on: db)
+                .filter(\.$post.$id, .equal, postId)
+                .count()
+
+            let totalComments = try await Comment.query(on: db)
+                .filter(\.$post.$id, .equal, postId)
+                .count()
+            
             return PostOutputDTO(
                 id: try post.requireID(),
                 title: post.title,
                 text: post.text,
                 imageUrl: post.imageUrl,
                 createdAt: TimestampConvertable.toTimestamp(post.createdAt!),
-                totalLikes: 0,
-                totalComments: 0
+                totalLikes: totalLikes,
+                totalComments: totalComments
             )
         }
     }
