@@ -31,9 +31,9 @@ final class Post: Model, @unchecked Sendable {
     
     init() {}
     
-    init(id: UUID? = nil, user: User, title: String, text: String? = nil, imageUrl: String, createdAt: Date? = nil) {
+    init(id: UUID? = nil, user: User, title: String, text: String? = nil, imageUrl: String, createdAt: Date? = nil) throws {
         self.id = id
-        self.user = user
+        self.$user.id = try user.requireID()
         self.title = title
         self.text = text
         self.imageUrl = imageUrl

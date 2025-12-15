@@ -15,7 +15,6 @@ struct PostInputDTO: Content, Validatable {
     
     static func validations(_ v: inout Validations) {
         v.add("title", as: String.self, is: .count(1...))
-        v.add("text", as: String.self, is: .count(1...))
         v.add("imageUrl", as: String.self, is: .url)
     }
 }
