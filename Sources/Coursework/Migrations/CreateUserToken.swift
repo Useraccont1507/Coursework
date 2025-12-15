@@ -21,7 +21,8 @@ struct CreateUserTokens: AsyncMigration {
                     "users",
                     "id",
                     onDelete: .cascade
-                )
+                ),
+                .sql(.unique)
             )
             .field("expiration", .datetime)
             .create()
