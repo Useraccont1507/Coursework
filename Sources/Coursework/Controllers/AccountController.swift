@@ -44,11 +44,9 @@ struct AccountController {
                 throw Abort(.conflict, reason: "New password is the same as the old one")
             }
             
-            // Хеш нового пароля
             token.user.passwordHash = try Bcrypt.hash(data.password)
             try await token.user.save(on: db)
             
-            // Видаляємо всі токени користувача після зміни пароля
             try await UserToken.query(on: db)
                 .filter(\.$user.$id, .equal, token.user.requireID())
                 .delete()
