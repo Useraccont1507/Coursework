@@ -60,8 +60,7 @@ struct PostControllerTests {
             let dto = PostInputDTO(
                 title: "My First Post",
                 text: "Hello World",
-                imageUrl: "https://example.com/img.jpg",
-                tagIds: []
+                imageUrl: "https://example.com/img.jpg"
             )
             
             try await app.testing().test(.POST, "api/post", beforeRequest: { req in
@@ -94,8 +93,7 @@ struct PostControllerTests {
             let dto = PostInputDTO(
                 title: "Spam Post",
                 text: "...",
-                imageUrl: "https://valid-url.com/img.jpg",
-                tagIds: []
+                imageUrl: "https://valid-url.com/img.jpg"
             )
             
             try await app.testing().test(.POST, "api/post", beforeRequest: { req in
@@ -112,7 +110,7 @@ struct PostControllerTests {
         try await withApp { app in
             let (user, _) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: user, title: "Get Me", text: "Content", imageUrl: "img", createdAt: Date())
+            let post = try Post(user: user, title: "Get Me", text: "Content", imageUrl: "img", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
@@ -131,11 +129,11 @@ struct PostControllerTests {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: user, title: "Old Title", text: "Old Text", imageUrl: "old", createdAt: Date())
+            let post = try Post(user: user, title: "Old Title", text: "Old Text", imageUrl: "old", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
-            let updateDTO = PostInputDTO(title: "New Title", text: "New Text", imageUrl: "new", tagIds: [])
+            let updateDTO = PostInputDTO(title: "New Title", text: "New Text", imageUrl: "https://example.com/image.png")
             
             try await app.testing().test(.PUT, "api/post/\(postId)", beforeRequest: { req in
                 req.headers.add(name: "token", value: token)
@@ -154,13 +152,13 @@ struct PostControllerTests {
     func testEditPostNotOwner() async throws {
         try await withApp { app in
             let (owner, _) = try await createAuthorizedUser(on: app)
-            let post = Post(user: owner, title: "Owner Post", text: "...", imageUrl: "...", createdAt: Date())
+            let post = try Post(user: owner, title: "Owner Post", text: "...", imageUrl: "...", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
             let (_, hackerToken) = try await createAuthorizedUser(on: app)
             
-            let updateDTO = PostInputDTO(title: "Hacked", text: "...", imageUrl: "...", tagIds: [])
+            let updateDTO = PostInputDTO(title: "Hacked", text: "...", imageUrl: "...")
             
             try await app.testing().test(.PUT, "api/post/\(postId)", beforeRequest: { req in
                 req.headers.add(name: "token", value: hackerToken)
@@ -178,7 +176,7 @@ struct PostControllerTests {
     func testDeletePostOwner() async throws {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
-            let post = Post(user: user, title: "Delete Me", text: "...", imageUrl: "...", createdAt: Date())
+            let post = try Post(user: user, title: "Delete Me", text: "...", imageUrl: "...", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
@@ -197,7 +195,7 @@ struct PostControllerTests {
     func testDeletePostAdmin() async throws {
         try await withApp { app in
             let (owner, _) = try await createAuthorizedUser(on: app)
-            let post = Post(user: owner, title: "Bad Content", text: "...", imageUrl: "...", createdAt: Date())
+            let post = try Post(user: owner, title: "Bad Content", text: "...", imageUrl: "...", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
