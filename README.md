@@ -91,26 +91,30 @@ Tests/
 
 ## Основні запити
 
-### Автентифікація
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML``   ## Основні запити  ### 1. Аутентифікація  **POST** `/auth/register`  Реєстрація нового користувача.  **Headers:**  ```text  Content-Type: application/json   ``
-
-### 1\. Реєстрація нового користувача.
-
 **POST** /auth/register
 
 **Input (JSON Body):** На основі UserRegisterDTO:
 
-JSON
+```JSON
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "email": "user@example.com",    "password": "password123",    "nickname": "cool_user",    "role": "regular",     "avatarImageUrl": "[https://example.com/avatar.jpg](https://example.com/avatar.jpg)"  }   `
+{ 
+  "email": "user@example.com",    
+  "password": "password123",    
+  "nickname": "cool_user",    
+  "role": "regular",     
+  "avatarImageUrl": "https://example.com/avatar.jpg](https://example.com/avatar.jpg"  
+}   
+```
 
 _(Поле avatarImageUrl та role є опціональними)_
 
 **Output (JSON Body):** На основі TokenDTO:
 
-JSON
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "token": "QWERTY12345ASDFG..."  }   `
+```JSON
+{    
+  "token": "QWERTY12345ASDFG..."  
+}   
+```
 
 **POST** /auth/authorize
 
@@ -118,23 +122,26 @@ Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQL
 
 **Headers:**
 
-Plaintext
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   Content-Type: application/json   `
+```JSON
+Content-Type: application/json
+```
 
 **Input (JSON Body):** На основі UserAuthDTO:
 
-JSON
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "email": "user@example.com",    "password": "password123"  }   `
+```JSON
+{   
+  "email": "user@example.com",    
+  "password": "password123"  
+}   
+```
 
 **Output (JSON Body):** На основі TokenDTO:
 
-JSON
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "token": "QWERTY12345ASDFG..."  }   `
-
-### 2\. Стрічка (Feed)
+```JSON
+{   
+  "token": "QWERTY12345ASDFG...",    
+}   
+```
 
 **GET** /api/feed
 
@@ -144,33 +151,60 @@ Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQL
 
 Plaintext
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...   `
+```
+   Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...
+```
 
 **Input (Query Params):** Параметри в URL: ?page=1&per=10
 
 **Output (JSON Body):** Vapor повертає об'єкт Page, який містить масив items (це PostOutputDTO) та metadata:
 
-JSON
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "items": [      {        "id": "123e4567-e89b-12d3-a456-426614174000",        "title": "Мій відпочинок",        "text": "Дуже класний опис посту...",        "imageUrl": "[https://example.com/photo.jpg](https://example.com/photo.jpg)",        "createdAt": 1734258000,        "totalLikes": 42,        "totalComments": 5      },      {        "id": "987fcdeb-51a2-43c1-z987-123456789012",        "title": "Новина дня",        "text": null,        "imageUrl": "[https://news.com/img.png](https://news.com/img.png)",        "createdAt": 1734257000,        "totalLikes": 0,        "totalComments": 0      }    ],    "metadata": {      "page": 1,      "per": 10,      "total": 50    }  }   `
-
-### 3\. Контент
+```JSON
+{
+    "items": [ 
+         {        
+         "id": "123e4567-e89b-12d3-a456-426614174000",        
+         "title": "Мій відпочинок",        
+         "text": "Дуже класний опис посту...",        
+         "imageUrl": "https://example.com/photo.jpg](https://example.com/photo.jpg",        
+         "createdAt": 1734258000,        
+         "totalLikes": 42,        
+         "totalComments": 5      
+         },      
+         {        
+         "id": "987fcdeb-51a2-43c1-z987-123456789012",        
+         "title": "Новина дня",        
+         "text": null,        
+         "imageUrl": "https://news.com/img.png](https://news.com/img.png",        
+         "createdAt": 1734257000,        
+         "totalLikes": 0,        
+         "totalComments": 0      
+         }],    
+         "metadata": {      
+         "page": 1,      
+         "per": 10,      
+         "total": 50    
+         }  
+    }  
+```
 
 **POST** /api/post
 
-Створення посту.
-
 **Headers:**
 
-Plaintext
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...   `
+```
+ Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...   
+```
 
 **Input (JSON Body):** На основі PostInputDTO:
 
-JSON
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "title": "Заголовок посту",    "text": "Текст посту (необов'язково)",    "imageUrl": "[https://example.com/image.png](https://example.com/image.png)"  }   `
+```JSON
+{    
+  "title": "Заголовок посту",    
+  "text": "Текст посту (необов'язково)",    
+  "imageUrl": "https://example.com/image.png](https://example.com/image.png"  
+}   
+```
 
 **Output:** Тіло відповіді порожнє. Статус код 200 OK.
 
@@ -180,21 +214,25 @@ Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQL
 
 **Headers:**
 
-Plaintext
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...   `
+```JSON
+Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...
+```
 
 **Input (JSON Body):** На основі CommentInputDTO:
 
-JSON
+```JSON
+{    
+  "text": "Це мій коментар!",    
+  "postId": "123e4567-e89b-12d3-a456-426614174000",    
+  "parentCommentId": null  
+}
+```
 
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   {    "text": "Це мій коментар!",    "postId": "123e4567-e89b-12d3-a456-426614174000",    "parentCommentId": null  }   `
 
 _(Якщо це відповідь на інший коментар, замість null треба вказати UUID батьківського коментаря)_
 
 **Output:** Тіло відповіді порожнє. Статус код 200 OK.
 
-### 4\. Лайки
 
 **POST** /api/likes/post/:postID
 
@@ -202,9 +240,9 @@ _(Якщо це відповідь на інший коментар, заміс�
 
 **Headers:**
 
-Plaintext
-
-Plain textANTLR4BashCC#CSSCoffeeScriptCMakeDartDjangoDockerEJSErlangGitGoGraphQLGroovyHTMLJavaJavaScriptJSONJSXKotlinLaTeXLessLuaMakefileMarkdownMATLABMarkupObjective-CPerlPHPPowerShell.propertiesProtocol BuffersPythonRRubySass (Sass)Sass (Scss)SchemeSQLShellSwiftSVGTSXTypeScriptWebAssemblyYAMLXML`   Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...   `
+```JSON
+Content-Type: application/json  token: QWERTY12345ASDFG-TOKEN-VALUE...
+```
 
 **URL Example:** /api/likes/post/123e4567-e89b-12d3-a456-426614174000
 
