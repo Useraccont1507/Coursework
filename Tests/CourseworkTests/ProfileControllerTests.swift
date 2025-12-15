@@ -14,9 +14,7 @@ import Fluent
 
 @Suite("ProfileController Tests", .serialized)
 struct ProfileControllerTests {
-    
-    // MARK: - Setup
-    private func withApp(_ test: (Application) async throws -> ()) async throws {
+        private func withApp(_ test: (Application) async throws -> ()) async throws {
         let app = try await Application.make(.testing)
         do {
             app.databases.use(.sqlite(.memory), as: .sqlite)
@@ -129,4 +127,89 @@ struct ProfileControllerTests {
             })
         }
     }
+    
+    @Test("Subscribe to user - success")
+    func testSubscribe() async throws {
+        try await withApp { app in
+            let (author, authorToken) = try await createAuthorizedUser(on: app, nick: "Author")
+            let authorId = try author.requireID()
+
+            let (target, _) = try await createAuthorizedUser(on: app, nick: "Target")
+            let targetId = try target.requireID()
+
+            try await app.testing().test(
+                .POST,
+                "api/users/\(targetId)/subscribe",
+                beforeRequest: { req in
+                    req.headers.add(name: "token", value: authorToken)
+                },
+                afterResponse: { res async in
+                    #expect(res.status == .ok)
+
+                    let exists = try? await UserFollowers.query(on: app.db)
+                        .filter(\.$follower.$id == authorId)
+                        .filter(\.$followed.$id == targetId)
+                        .first() != nil
+
+                    #expect(exists == true)
+                }
+            )
+        }
+    }
+    @Test("Subscribe twice - should fail")
+    func testSubscribeTwice() async throws {
+        try await withApp { app in
+            let (user, token) = try await createAuthorizedUser(on: app, nick: "User")
+            let userId = try user.requireID()
+
+            let (target, _) = try await createAuthorizedUser(on: app, nick: "Target")
+            let targetId = try target.requireID()
+
+            let follow = UserFollowers(followerId: userId, followedId: targetId)
+            try await follow.save(on: app.db)
+
+            try await app.testing().test(
+                .POST,
+                "api/users/\(targetId)/subscribe",
+                beforeRequest: { req in
+                    req.headers.add(name: "token", value: token)
+                },
+                afterResponse: { res async in
+                    #expect(res.status == .conflict || res.status == .badRequest)
+                }
+            )
+        }
+    }
+    @Test("Cancel subscription - success")
+    func testCancelSubscription() async throws {
+        try await withApp { app in
+            let (user, token) = try await createAuthorizedUser(on: app, nick: "User")
+            let userId = try user.requireID()
+
+            let (target, _) = try await createAuthorizedUser(on: app, nick: "Target")
+            let targetId = try target.requireID()
+
+            let follow = UserFollowers(followerId: userId, followedId: targetId)
+            try await follow.save(on: app.db)
+
+            try await app.testing().test(
+                .POST,
+                "api/users/\(targetId)/cancelSubscribtion",
+                beforeRequest: { req in
+                    req.headers.add(name: "token", value: token)
+                },
+                afterResponse: { res async in
+                    #expect(res.status == .ok)
+
+                    let exists = try? await UserFollowers.query(on: app.db)
+                        .filter(\.$follower.$id == userId)
+                        .filter(\.$followed.$id == targetId)
+                        .first()
+
+                    #expect(exists == nil)
+                }
+            )
+        }
+    }
+
 }

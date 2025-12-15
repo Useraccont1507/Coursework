@@ -147,4 +147,42 @@ struct ReportControllerTests {
             })
         }
     }
+    
+    @Test("Get Reports - Pagination")
+    func testGetReports() async throws {
+        try await withApp { app in
+            let (user, _) = try await createAuthorizedUser(on: app)
+            let userId = try user.requireID()
+
+            let post = try Post(
+                user: user,
+                title: "Post",
+                imageUrl: "url",
+                createdAt: Date()
+            )
+            try await post.save(on: app.db)
+            let postId = try post.requireID()
+
+            for i in 1...3 {
+                let report = Report(
+                    initiatorId: userId,
+                    reason: "Reason \(i)",
+                    postId: postId
+                )
+                try await report.save(on: app.db)
+            }
+
+            try await app.testing().test(
+                .GET,
+                "api/report?page=1&per=2",
+                afterResponse: { res async in
+                    #expect(res.status == .ok)
+
+                    let page = try? res.content.decode(Page<ReportOutputDTO>.self)
+                    #expect(page?.items.count == 2)
+                    #expect(page?.metadata.total == 3)
+                }
+            )
+        }
+    }
 }

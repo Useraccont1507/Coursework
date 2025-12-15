@@ -10,6 +10,39 @@ import Vapor
 import Fluent
 
 struct ReportController {
+    func getReports(req: Request) async throws -> Page<ReportOutputDTO> {
+            let reports = try await Report.query(on: req.db)
+                .with(\.$initiator)
+                .with(\.$post) { $0.with(\.$user) }
+                .with(\.$comment) { $0.with(\.$user) }
+                .sort(\.$createdAt, .descending)
+                .paginate(for: req)
+        
+
+            let items = try reports.items.map { report in
+                let authorId = try report.initiator.requireID()
+
+                let suspectId: UUID = {
+                    if let post = report.post {
+                        return try! post.user.requireID()
+                    } else if let comment = report.comment {
+                        return try! comment.user.requireID()
+                    } else {
+                        fatalError("Report has no target")
+                    }
+                }()
+
+                return ReportOutputDTO(
+                    reportId: try report.requireID(),
+                    reason: report.reason,
+                    authorId: authorId,
+                    suspectId: suspectId,
+                    createdAt: (Int(report.createdAt?.timeIntervalSince1970 ?? 0) != 0)
+                )
+            }
+
+            return Page(items: items, metadata: reports.metadata)
+        }
     
     func reportPost(req: Request) async throws -> Response {
         try await req.db.transaction { db in
@@ -83,5 +116,23 @@ struct ReportController {
             .filter(\.$dueTo > Date())
             .first() != nil
         if isBlocked { throw Abort(.forbidden, reason: "User is hard blocked") }
+    }
+    
+    private func validateAdminToken(req: Request, db: Database) async throws -> UserToken {
+        guard let tokenString = req.headers.first(name: "token"),
+              let existingToken = try await UserToken.query(on: db)
+                  .filter(\.$token, .equal, tokenString)
+                  .with(\.$user)
+                  .first(),
+              let validToken = try await AuthController().validateOrDelete(existingToken, on: db)
+        else {
+            throw Abort(.unauthorized, reason: "Invalid or expired token")
+        }
+        
+        guard validToken.user.role == UserRole.admin.rawValue else {
+            throw Abort(.forbidden, reason: "Only admin can perform this action")
+        }
+        
+        return validToken
     }
 }

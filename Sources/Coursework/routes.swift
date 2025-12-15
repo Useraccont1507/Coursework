@@ -59,11 +59,14 @@ func routes(_ app: Application) throws {
         users.get(":userId", "posts", use: profileController.getUserPosts)
         users.get(":userId", "followers", use: profileController.getFollowers)
         users.get(":userId", "following", use: profileController.getFollowing)
+        users.post(":userId", "subscribe", use: profileController.subscribe)
+        users.post(":userId", "cancelSubscribtion", use: profileController.cancelSubscribtion)
     }
     
     app.get("api", "feed", use: feedController.getFeed)
  
     app.group("api", "report") { report in
+        report.get(use: reportController.getReports)
         report.post("post", ":postId", use: reportController.reportPost)
         report.post("comment", ":commentId", use: reportController.reportComment)
     }

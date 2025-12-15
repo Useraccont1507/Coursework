@@ -15,3 +15,11 @@ struct ReportInputDTO: Content, Validatable {
         v.add("reason", as: String.self, is: .count(3...))
     }
 }
+
+struct ReportOutputDTO: Content {
+    let reportId: UUID
+    let reason: String
+    let authorId: UUID
+    let suspectId: UUID
+    let createdAt: Bool
+}

@@ -88,4 +88,59 @@ struct ProfileController {
             metadata: following.metadata
         )
     }
+    
+    func subscribe(req: Request) async throws -> Response {
+        try await req.db.transaction { db in
+            let user = try await getUserFromToken(req: req, db: db)
+            let userId = try user.requireID()
+            guard let targetUserId = req.parameters.get("userId", as: UUID.self) else {
+                throw Abort(.badRequest)
+            }
+            guard userId != targetUserId else {
+                throw Abort(.badRequest, reason: "Cannot follow yourself")
+            }
+            let exists = try await UserFollowers.query(on: db)
+                .filter(\.$follower.$id == userId)
+                .filter(\.$followed.$id == targetUserId)
+                .first()
+
+            guard exists == nil else {
+                throw Abort(.conflict)
+            }
+            
+            try await UserFollowers(followerId: userId, followedId: targetUserId).save(on: db)
+            return Response(status: .ok)
+        }
+    }
+    
+    func cancelSubscribtion(req: Request) async throws -> Response {
+        try await req.db.transaction { db in
+            let user = try await getUserFromToken(req: req, db: db)
+            let userId = try user.requireID()
+            guard let targetUserId = req.parameters.get("userId", as: UUID.self) else {
+                throw Abort(.badRequest)
+            }
+            
+            let subscription = try await UserFollowers.query(on: db)
+                .filter(\.$follower.$id, .equal, userId)
+                .filter(\.$followed.$id, .equal, targetUserId)
+                .first()
+            
+            try await subscription?.delete(on: db)
+            return Response(status: .ok)
+        }
+    }
+    
+    private func getUserFromToken(req: Request, db: any Database) async throws -> User {
+        guard let tokenString = req.headers.first(name: "token"),
+              let existingToken = try await UserToken.query(on: db)
+                  .filter(\.$token, .equal, tokenString)
+                  .with(\.$user)
+                  .first(),
+              let validToken = try await AuthController().validateOrDelete(existingToken, on: db)
+        else {
+            throw Abort(.unauthorized)
+        }
+        return validToken.user
+    }
 }
