@@ -58,7 +58,7 @@ struct LikeControllerTests {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
@@ -78,7 +78,7 @@ struct LikeControllerTests {
     func testUnlikePost() async throws {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
@@ -103,7 +103,7 @@ struct LikeControllerTests {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let comment = Comment(text: "C", postId: try post.requireID(), userId: try user.requireID())
@@ -126,7 +126,7 @@ struct LikeControllerTests {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let comment = Comment(text: "C", postId: try post.requireID(), userId: try user.requireID())

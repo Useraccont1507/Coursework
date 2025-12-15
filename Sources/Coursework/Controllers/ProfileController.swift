@@ -17,11 +17,11 @@ struct ProfileController {
                 throw Abort(.badRequest, reason: "Invalid User ID")
             }
             
-            guard try await User.find(targetUserId, on: req.db) != nil else {
+            guard try await User.find(targetUserId, on: db) != nil else {
                 throw Abort(.notFound, reason: "User not found")
             }
             
-            let posts = try await Post.query(on: req.db)
+            let posts = try await Post.query(on: db)
                 .filter(\.$user.$id, .equal, targetUserId)
                 .with(\.$user)
                 .sort(\.$createdAt, .descending)
@@ -57,30 +57,35 @@ struct ProfileController {
     }
     
     func getFollowers(req: Request) async throws -> Page<UserOutputDTO> {
-        guard let targetUserIdString = req.parameters.get("userId"),
-              let targetUserId = UUID(uuidString: targetUserIdString) else {
+        guard let targetUserId = req.parameters.get("userId", as: UUID.self) else {
             throw Abort(.badRequest)
         }
-        
+
         let followers = try await UserFollowers.query(on: req.db)
             .filter(\.$followed.$id == targetUserId)
             .with(\.$follower)
             .paginate(for: req)
-        
-        return followers.map { $0.follower.toDTO() }
+
+        return Page(
+            items: followers.items.map { $0.follower.toDTO() },
+            metadata: followers.metadata
+        )
     }
+
     
     func getFollowing(req: Request) async throws -> Page<UserOutputDTO> {
-        guard let targetUserIdString = req.parameters.get("userId"),
-              let targetUserId = UUID(uuidString: targetUserIdString) else {
+        guard let targetUserId = req.parameters.get("userId", as: UUID.self) else {
             throw Abort(.badRequest)
         }
-        
+
         let following = try await UserFollowers.query(on: req.db)
             .filter(\.$follower.$id == targetUserId)
-            .with(\.$followed) 
+            .with(\.$followed)
             .paginate(for: req)
-        
-        return following.map { $0.followed.toDTO() }
+
+        return Page(
+            items: following.items.map { $0.followed.toDTO() },
+            metadata: following.metadata
+        )
     }
 }

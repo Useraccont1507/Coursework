@@ -13,11 +13,11 @@ struct CreateUserFollowers: AsyncMigration {
     func prepare(on database: any FluentKit.Database) async throws {
         try await database.schema(UserFollowers.schema)
             .id()
-            .field("follower", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
-            .field("followed", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
-            .unique(on: "follower", "followed")
+            .field("follower_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
+            .field("followed_id", .uuid, .required, .references(User.schema, "id", onDelete: .cascade))
+            .unique(on: "follower_id", "followed_id")
             .constraint(.custom("""
-                            CHECK (follower <> followed)
+                            CHECK (follower_id <> followed_id)
                         """)
             )
             .create()

@@ -59,7 +59,7 @@ struct CommentControllerTests {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: user, title: "Topic", text: "Text", imageUrl: "url", createdAt: Date())
+            let post = try Post(user: user, title: "Topic", text: "Text", imageUrl: "url", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             
@@ -95,7 +95,7 @@ struct CommentControllerTests {
             )
             try await block.save(on: app.db)
             
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let dto = CommentInputDTO(text: "Spam", postId: try post.requireID(), parentCommentId: nil)
@@ -113,7 +113,7 @@ struct CommentControllerTests {
     func testGetCommentsPagination() async throws {
         try await withApp { app in
             let (user, _) = try await createAuthorizedUser(on: app)
-            let post = Post(user: user, title: "Topic", imageUrl: "url", createdAt: Date())
+            let post = try Post(user: user, title: "Topic", imageUrl: "url", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             let userId = try user.requireID()
@@ -143,7 +143,7 @@ struct CommentControllerTests {
     func testGetCommentsCount() async throws {
         try await withApp { app in
             let (user, _) = try await createAuthorizedUser(on: app)
-            let post = Post(user: user, title: "Count Test", imageUrl: "url", createdAt: Date())
+            let post = try Post(user: user, title: "Count Test", imageUrl: "url", createdAt: Date())
             try await post.save(on: app.db)
             let postId = try post.requireID()
             let userId = try user.requireID()
@@ -165,7 +165,7 @@ struct CommentControllerTests {
     func testEditComment() async throws {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let comment = Comment(text: "Old Text", postId: try post.requireID(), userId: try user.requireID())
@@ -192,7 +192,7 @@ struct CommentControllerTests {
             let (owner, _) = try await createAuthorizedUser(on: app)
             let (hacker, hackerToken) = try await createAuthorizedUser(on: app)
             
-            let post = Post(user: owner, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: owner, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let comment = Comment(text: "Original", postId: try post.requireID(), userId: try owner.requireID())
@@ -215,7 +215,7 @@ struct CommentControllerTests {
     func testDeleteCommentOwner() async throws {
         try await withApp { app in
             let (user, token) = try await createAuthorizedUser(on: app)
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let comment = Comment(text: "Delete me", postId: try post.requireID(), userId: try user.requireID())
@@ -238,7 +238,7 @@ struct CommentControllerTests {
             let (user, _) = try await createAuthorizedUser(on: app)
             let (_, adminToken) = try await createAuthorizedUser(on: app, role: "admin")
             
-            let post = Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
+            let post = try Post(user: user, title: "T", imageUrl: "U", createdAt: Date())
             try await post.save(on: app.db)
             
             let comment = Comment(text: "Bad content", postId: try post.requireID(), userId: try user.requireID())
